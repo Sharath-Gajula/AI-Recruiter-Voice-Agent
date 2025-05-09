@@ -7,7 +7,7 @@ function WelcomeContainer() {
   const { user } = useUser();
 
   return (
-    <div className='bg-white p-5 rounded-xl flex justify-between items-center'>
+    <div className='bg-white p-5 rounded-xl flex justify-between items-center mt-16 ml-8 mr-5 '>
         <div>
             <h2 className='text-lg font-bold'>Welcome Back, {user?.name}</h2>
             <h2 className='text-gray-500'>AI-Driveen Interview, Hassel-Free Hiring</h2>
