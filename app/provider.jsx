@@ -1,6 +1,6 @@
 "use client"
 import { supabase } from '@/services/supabaseClient'
-import React, { useEffect , useState} from 'react'
+import React, { useEffect , useState, useContext} from 'react'
 import { UserDetailContext } from '@/context/UserDetailContext'
 
 const Provider = ({ children }) => {

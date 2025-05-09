@@ -6,8 +6,9 @@ const DashboardProvider = ({children}) => {
   return (
     <SidebarProvider>
     <AppSidebar />
-    <SidebarTrigger />
-      <div>
+    
+      <div className='w-full'>
+        <SidebarTrigger />
         {children}
       </div>
       </SidebarProvider>
