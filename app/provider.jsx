@@ -1,8 +1,11 @@
 "use client"
 import { supabase } from '@/services/supabaseClient'
-import React, { useEffect } from 'react'
+import React, { useEffect , useState} from 'react'
+import { UserDetailContext } from '@/context/UserDetailContext'
 
 const Provider = ({ children }) => {
+  
+  const [user,setUser] = useState();
 
   useEffect(() => {
     console.log("CreateNewUser triggered"); 
@@ -31,15 +34,25 @@ const Provider = ({ children }) => {
             }
           ])
         console.log("User Created ",data);
+        setUser(data);
+        return;
       }
+    setUser(users[0]); //it only prints some portion in the array at console
     });
   }
-
+  
+  // We have to wrap the context to use the user throughout the app
   return (
-    <div>
-      {children}
-    </div>
+      
+      <UserDetailContext.Provider value={{user,setUser}}>
+      <div> {children} </div>
+      </UserDetailContext.Provider>
   )
 }
 
 export default Provider
+
+export const useUser = ()=>{
+  const context = useContext(UserDetailContext);
+  return context;
+}
