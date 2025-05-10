@@ -1,5 +1,5 @@
 "use client"
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -14,23 +14,44 @@ import { Button } from "@/components/ui/button"
 import { ArrowRight } from 'lucide-react'
 
 
-function FormContainer() {
+function FormContainer({onHandleInputChange }) {
+
+  const [interviewType, setInterviewType] = useState([]);
+  
+  const AddInterviewType = (type) => {
+    const data = interviewType.includes(type);
+    if (!data) {
+        setInterviewType(prev => [...prev, type]);
+    } else {
+        const result = interviewType.filter(item => item != type);
+        setInterviewType(result);
+    }
+};
+
+  useEffect(()=>{
+      if(interviewType){
+        onHandleInputChange('type',interviewType)
+      }
+  },[interviewType])
+   
   return (
     <div className='p-5 bg-white'>
       <div>
         <h2 className='text-sm font-medium'>Job Position</h2>
-        <Input placeholder="e.g. Full Stack Developer" className='mt-2'/>
+        <Input placeholder="e.g. Full Stack Developer" className='mt-2'
+        onChange={(event)=> onHandleInputChange('jobPosition', event.target.value)}/>
       </div>
 
       <div className='mt-5'>
         <h2 className='text-sm font-medium'>Job Description</h2>
         <Textarea placeholder='Enter the details about
-        the job description' className='h-[200px] mt-2'/>
+        the job description' className='h-[200px] mt-2'
+        onChange={(event)=> onHandleInputChange('jobDescription', event.target.value)}/>
       </div>
 
       <div className='mt-5'>
         <h2 className='text-sm font-medium'>Interview Duration</h2>
-        <Select>
+        <Select onValueChange = {(value)=> onHandleInputChange('interviewDuration', value)}>
             <SelectTrigger className="w-full mt-2">
                 <SelectValue placeholder="Select Duration" />
             </SelectTrigger>
@@ -48,9 +69,12 @@ function FormContainer() {
         <h2 className='text-sm font-medium'>Interview Type</h2>
         <div className='flex gap-3 flex-wrap mt-2 '>
             {InterviewType.map((type, index) => (
-            <div key={index} className='flex gap-2 p-1 px-2 bg-white
+            <div key={index} className={`flex gap-2 p-1 px-2 bg-white
             border border-gray-300 cursor-pointer rounded-2xl
-            hover:bg-secondary'>
+            hover:bg-secondary ${interviewType.includes(type.title) &&
+              'bg-blue-100 text-primary'
+            }`}
+            onClick={()=> AddInterviewType(type.title)}>
                 <type.icon className='h-4 w-4 mt-1'  />
                 <span className='font-medium'>{type.title}</span>
             </div>
