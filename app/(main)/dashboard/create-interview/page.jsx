@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Progress } from "@/components/ui/progress"
 import FormContainer from './_components/FormContainer';
+import QuestionList from './_components/QuestionList';
+import { toast } from 'sonner';
 
 function CreateInterview() {
   const router = useRouter();
@@ -18,6 +20,14 @@ function CreateInterview() {
 
   console.log('form data',formData);
 };
+  
+  const onGoToNext= () =>{
+      if(!formData?.jobPosition || !formData?.jobDescription || !formData?.interviewDuration || !formData?.type){
+        toast('please enter all the fields')
+        return;
+      }
+      setStep(step + 1);
+  }  
 
   return (
     <div className='mt-5 px-10 md:px-24 lg:px-44 xl:px-56'>
@@ -26,8 +36,13 @@ function CreateInterview() {
         <h2 className='font-bold text-2xl'>Create New Interview</h2>
       </div>
       <Progress value={step * 33} className='my-5' />
-      <FormContainer onHandleInputChange ={onHandleInputChange } />
-
+      {
+        step == 1 ? <FormContainer onHandleInputChange ={onHandleInputChange }
+        GotoNext = {()=> onGoToNext()} />
+        :step == 2 ? <QuestionList
+        formData = {formData}/> : null
+      }
+      {/* here the data will floe from form data to next question list */}
     </div>
   );
 }

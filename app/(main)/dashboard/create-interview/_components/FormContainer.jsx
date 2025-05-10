@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 import { ArrowRight } from 'lucide-react'
 
 
-function FormContainer({onHandleInputChange }) {
+function FormContainer({onHandleInputChange, GotoNext }) {
 
   const [interviewType, setInterviewType] = useState([]);
   
@@ -83,7 +83,8 @@ function FormContainer({onHandleInputChange }) {
       </div>
 
 
-    <div className='mt-7 flex justify-end'>
+    <div className='mt-7 flex justify-end'
+    onClick={()=> GotoNext()}>
        <Button>Generate Questions <ArrowRight></ArrowRight></Button>
     </div>
 
