@@ -23,8 +23,9 @@ export async function POST(req) {
       messages: [
         { role: "user", content: prompt }
       ],
+
     })
-    console.log(completion.choices[0].message)
+    // console.log(completion.choices[0].message)
     return NextResponse.json(completion.choices[0].message);
    }
    catch(e){
