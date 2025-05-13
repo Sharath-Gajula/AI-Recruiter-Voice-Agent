@@ -8,12 +8,13 @@ import { supabase } from '@/services/supabaseClient';
 import { useUser } from '@/app/provider';
 import { v4 as uuidv4 } from 'uuid';
 
-function QuestionList({formData}) {
+function QuestionList({formData,onCreateLink}) {
   
   const [loading, setLoading] = useState(true);
   const [questionList, setQuestionList] = useState();
   const { user } = useUser();
-  const {saveLoading, setSaveLoading} = useState(false);
+  const [saveLoading, setSaveLoading] = useState(false);
+
   useEffect(() => {
     if (formData) {
       GenerateQuestionList();
@@ -50,6 +51,8 @@ function QuestionList({formData}) {
     setSaveLoading(false);
     // console.log("Inserted data:", data);
     toast.success("Interview saved successfully!");
+    // for interview creation
+    onCreateLink(interview_id);
   };
 
   const GenerateQuestionList = async () => {
@@ -90,7 +93,7 @@ function QuestionList({formData}) {
       <div className='flex justify-end mt-10'>
         <Button onClick={() => onFinish()} disabled = {saveLoading}>
           {saveLoading && <Loader2 className='animate-spin' />}
-          Finish
+          Create Interview Link & Finish
           </Button>
       </div>
     </div>

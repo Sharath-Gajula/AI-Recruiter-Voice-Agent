@@ -6,12 +6,14 @@ import { Progress } from "@/components/ui/progress"
 import FormContainer from './_components/FormContainer';
 import QuestionList from './_components/QuestionList';
 import { toast } from 'sonner';
+import InterviewLink from './_components/InterviewLink';
 
 function CreateInterview() {
   const router = useRouter();
   const [step,setStep] = useState(1);
   const [formData,setFormData] = useState();
-  
+  const [interviewId,setInterviewId] = useState();
+
   const onHandleInputChange = (field, value) => {
   setFormData(prev => ({
     ...prev,
@@ -27,7 +29,12 @@ function CreateInterview() {
         return;
       }
       setStep(step + 1);
-  }  
+  } 
+  
+  const onCreateLink = (interview_id) => {
+    setInterviewId(interview_id);
+    setStep(step + 1);
+  }
 
   return (
     <div className='mt-5 px-10 md:px-24 lg:px-44 xl:px-56'>
@@ -40,7 +47,12 @@ function CreateInterview() {
         step == 1 ? <FormContainer onHandleInputChange ={onHandleInputChange }
         GotoNext = {()=> onGoToNext()} />
         :step == 2 ? <QuestionList
-        formData = {formData}/> : null
+        formData = {formData} onCreateLink={(interview_id)=> 
+          onCreateLink(interview_id)
+        }    /> :
+        step == 3 ? <InterviewLink interview_id={interviewId}
+        formData = {formData}
+        /> : null
       }
       {/* here the data will floe from form data to next question list */}
     </div>
