@@ -17,9 +17,10 @@ function Interview() {
   
   const [interviewData,setInterviewData] = useState()
   const [userName,setUserName] = useState();
+  const[userEmail,setUserEmail] = useState();
   const [loading,setLoading] = useState(false);
-//   const [interviewInfo,setInterviewInfo] = useContext(InterviewDataContext)
-const { setInterviewInfo } = useContext(InterviewDataContext);
+// const [interviewInfo,setInterviewInfo] = useContext(InterviewDataContext)
+  const { setInterviewInfo } = useContext(InterviewDataContext);
 
   const router = useRouter();
   
@@ -62,6 +63,7 @@ const { setInterviewInfo } = useContext(InterviewDataContext);
         //setInterviewInfo(interviews[0])
         setInterviewInfo({
           userName: userName,
+          userEmail: userEmail,
           interviewData : interviews[0]
         })
         router.push('/interview/' + interview_id + '/start'); // ✅ Correct
@@ -85,6 +87,12 @@ const { setInterviewInfo } = useContext(InterviewDataContext);
           <h2 className='font-medium ml-2'>Enter your full name</h2>
           <Input placeholder='e.g. John Smith' className='mt-2'
           onChange = {(event)=>setUserName(event.target.value)} />
+        </div>
+
+        <div className='w-full mt-2'>
+          <h2 className='font-medium ml-2'>Enter your Email</h2>
+          <Input placeholder='e.g. JohnSmith@gmail.com' className='mt-2'
+          onChange = {(event)=>setUserEmail(event.target.value)} />
         </div>
 
         <div className="p-4 bg-blue-100 rounded-lg mt-6 flex items-start gap-3">

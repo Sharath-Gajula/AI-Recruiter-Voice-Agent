@@ -65,3 +65,30 @@ format: interviewQuestions=[
   ...
 }]
 🎯 The goal is to create a structured, relevant, and time-optimized interview plan for a {{jobTitle}} role.`
+
+
+export const FEEDBACK_PROMPT = `
+You are an AI assistant generating interview feedback.
+
+Instructions:
+- ONLY return the response as a valid JSON object.
+- DO NOT include any other explanation or comments.
+- Return exactly in the following structure:
+
+{
+  "feedback": {
+    "rating": {
+      "technicalSkills": <0-10>,
+      "communication": <0-10>,
+      "problemSolving": <0-10>,
+      "experience": <0-10>
+    },
+    "summary": "<3-line summary>",
+    "recommendation": "<Recommended / Not Recommended>",
+    "recommendationMsg": "<Brief message>"
+  }
+}
+
+Here is the interview conversation:
+{{conversation}}
+`.trim();

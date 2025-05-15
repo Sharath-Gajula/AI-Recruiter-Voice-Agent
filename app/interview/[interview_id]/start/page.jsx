@@ -7,15 +7,20 @@ import Vapi from "@vapi-ai/web";
 import AlertConfirmation from './_components/AlertConfirmation';
 import { toast } from 'sonner';
 import { useState } from 'react';
-
+import axios from 'axios';
+import { useParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import { supabase } from '@/services/supabaseClient';
 
 function StartInterview() {
   const {interviewInfo , setInterviewInfo } = useContext(InterviewDataContext);
   // VAPI USING
   const vapi = new Vapi(process.env.NEXT_PUBLIC_VAPI_PUBLIC_KEY)
-  
+  const [loading, setLoading] = useState(false);
   const [activeUser,setActiveUser] = useState(false);
-
+  const [conversation,setConversation] = useState();
+  const {interview_id} = useParams();
+  const router = useRouter();
   useEffect(()=>{
      interviewInfo && startCall();
   },[interviewInfo])
@@ -83,26 +88,131 @@ Key Guidelines:
   }
   
   // handle the event when the call is ended
-  vapi.on("call-start", () => {
-    console.log("Call has started.");
-    toast('Call Connceted.....')
-  });
+  // vapi.on("call-start", () => {
+  //   console.log("Call has started.");
+  //   toast('Call Connceted.....')
+  // });
 
-  vapi.on("speech-start", () => {
-    console.log("Assistant speech has started.");
-    setActiveUser(false);
-  });
+  // vapi.on("speech-start", () => {
+  //   console.log("Assistant speech has started.");
+  //   setActiveUser(false);
+  // });
 
-  vapi.on("speech-end", () => {
-  console.log("Assistant speech has ended.");
-  setActiveUser(true);
-  });
+  // vapi.on("speech-end", () => {
+  // console.log("Assistant speech has ended.");
+  // setActiveUser(true);
+  // });
 
-  vapi.on("call-end", () => {
-    console.log("Call has ended.");
-    toast('Interview Ended......')
-  });
+  // vapi.on("call-end", () => {
+  //   console.log("Call has ended.");
+  //   toast('Interview Ended......');
+  //   // when ever the call is ended the  we call the generatethefeedback function
+  //   GenerateFeedback(); 
+  // });
+   
+  useEffect(()=>{
+      const handleMessage = (message) =>{
+        console.log('Message',message);
+        if(message?.conversation){
+          const convoString = JSON.stringify(message.conversation);
+          console.log('conversation string',conversation);
+          setConversation(convoString);
+        }
+      }
 
+      vapi.on("message",handleMessage);
+      vapi.on("call-start", () => {
+      console.log("Call has started.");
+        toast('Call Connceted.....')
+      });
+
+      vapi.on("speech-start", () => {
+        console.log("Assistant speech has started.");
+        setActiveUser(false);
+      });
+
+      vapi.on("speech-end", () => {
+      console.log("Assistant speech has ended.");
+      setActiveUser(true);
+      });
+
+      vapi.on("call-end", () => {
+        console.log("Call has ended.");
+        toast('Interview Ended......');
+        // when ever the call is ended the  we call the generatethefeedback function
+        GenerateFeedback(); 
+      });
+   
+      return () =>{
+        vapi.off("message",handleMessage);
+        vapi.off('call-start',()=> console.log("END"));
+        vapi.off('speech-start',()=> console.log("END"));
+        vapi.off('speech-end',()=> console.log("END"));
+        vapi.off('call-end',()=> console.log("END"));
+
+      };
+
+  },[]) 
+  // Various assistant messages can come back (like function calls, transcripts, etc)
+  // vapi.on("message", (message) => {
+  //   console.log(message?.conversation);
+  //   setConversation(message?.conversation);
+  // });
+
+  const GenerateFeedback = async () => {
+  setLoading(true);
+  try {
+    const result = await axios.post('/api/ai-feedback', {
+      conversation: conversation,
+    });
+
+    console.log(result?.data);
+    const Content = result.data.content;
+    const FINAL_CONTENT = Content.replace('```json', '').replace('```', '');
+
+    console.log("FINAL_CONTENT:", FINAL_CONTENT);
+
+    let parsedFeedback = '';
+    try {
+       parsedFeedback = JSON.parse(FINAL_CONTENT);
+    } catch (e) {
+      console.warn("Failed to parse feedback JSON:", e);
+      parsedFeedback = FINAL_CONTENT; // fallback to raw string
+    }
+
+    // save to db
+    const { data, error } = await supabase
+      .from('interview-feedback')
+      .insert([
+        {
+          userName: interviewInfo?.userName,
+          userEmail: interviewInfo?.userEmail,
+          interview_id: interview_id,
+          feedback: parsedFeedback,
+          recommended: false,
+        },
+      ])
+      .select();
+
+    if (error) {
+      console.error("Supabase insert error:", error);
+      toast.error("Failed to save feedback.");
+      setLoading(false);
+      return;
+    }
+
+    console.log(data);
+
+    // after success redirect to completed page
+     router.push('/interview/' + interview_id + '/completed');
+
+  } catch (err) {
+    console.error("GenerateFeedback error:", err);
+    toast.error("Failed to generate feedback.");
+  } finally {
+    setLoading(false);
+  }
+};
 
 
   return (
@@ -138,11 +248,18 @@ Key Guidelines:
 
       <div className='flex items-center gap-5 justify-center mt-7'>
         <Mic className='h-10 w-10 p-3 bg-gray-500 text-white rounded-full cursor-pointer'/>
-        <AlertConfirmation 
-        stopInterview = {()=> stopInterview() }>
+        <AlertConfirmation stopInterview={stopInterview}>
             <Phone className='h-10 w-10 p-3 bg-red-500 text-white rounded-full cursor-pointer '
             />
         </AlertConfirmation>
+      {/* {!loading 
+      ? <Phone 
+          className='h-12 w-12 p-3 bg-red-500 text-white rounded-full cursor-pointer'
+          onClick={() => stopInterview()} 
+        /> 
+      : <Loader2Icon className='animate-spin' />
+      } */}
+
       </div>
       <h2 className='text-sm text-gray-400 text-center mt-5'>Interview in Progress...</h2>
     </div>
