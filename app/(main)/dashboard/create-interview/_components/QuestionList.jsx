@@ -42,6 +42,15 @@ function QuestionList({formData,onCreateLink}) {
       .insert([insertData])
       .select();
 
+      //update credits of a User    
+      const userUpdate = await supabase
+        .from('users')
+        .update({ credits: Number(user?.credits)-1})
+        .eq('email', 'email')
+        .select();
+      console.log(userUpdate);
+          
+
     if (error) {
       console.error("Supabase insert error:", error);
       toast.error("Failed to create interview. Check console.");

@@ -13,7 +13,7 @@ function CreateInterview() {
   const [step,setStep] = useState(1);
   const [formData,setFormData] = useState();
   const [interviewId,setInterviewId] = useState();
-
+  const {user} = useUser();
   const onHandleInputChange = (field, value) => {
   setFormData(prev => ({
     ...prev,
@@ -24,6 +24,12 @@ function CreateInterview() {
 };
   
   const onGoToNext= () =>{
+      
+      if(user?.credits <= 0){
+        toast('You have no credits left and Please add your Credits');
+        return;
+      }
+
       if(!formData?.jobPosition || !formData?.jobDescription || !formData?.interviewDuration || !formData?.type){
         toast('please enter all the fields')
         return;
