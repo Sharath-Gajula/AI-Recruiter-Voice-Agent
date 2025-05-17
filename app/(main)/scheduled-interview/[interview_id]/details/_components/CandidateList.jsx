@@ -1,6 +1,8 @@
 import moment from 'moment';
 import React from 'react';
 import { Button } from '@/components/ui/button';
+import CandidateFeedbackDialoge from './CandidateFeedbackDialoge';
+
 
 function CandidateList({ candidateList }) {
   const safeList = candidateList ?? [];
@@ -19,9 +21,10 @@ function CandidateList({ candidateList }) {
           </div>
            <div className='flex gap-2 items-center'>
             <h2 className='text-green-600'>8/10</h2>
-             <Button variant='outline' className='text-primary'>View Report</Button>
+             {/* <Button variant='outline' className='text-primary'>View Report</Button> */}
+             {/* in stead of above button we wrap the entire file which it contains a dialog box */}
+             <CandidateFeedbackDialoge candidate={candidate}/>
            </div>
-         
         </div>
       ))}
     </div>
