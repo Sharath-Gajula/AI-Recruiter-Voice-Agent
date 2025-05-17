@@ -32,7 +32,7 @@ function CandidateFeedbackDialoge({candidate}) {
                         </div>
                     </div>
                         <div className='flex gap-2 items-center'>
-                        <h2 className='text-primary text-2xl font-bold'>8/10</h2>
+                        <h2 className='text-primary text-2xl font-bold'>6/10</h2>
                         </div>
                 </div>
                 <div className='mt-3'>
