@@ -1,13 +1,19 @@
-"use client"
+'use client'
 import Image from 'next/image'
 import React from 'react'
 import { Button } from '@/components/ui/button';
-import { supabase } from '@/services/supabaseClient'; // ✅ Add this line
+import { supabase } from '@/services/supabaseClient';
+import { useRouter } from 'next/navigation';
 
 const Login = () => {
+  const router = useRouter();
+
   const signInWithGoogle = async () => {
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
+      options: {
+        redirectTo: 'http://localhost:3000/dashboard'  // ✅ redirect after login
+      }
     });
 
     if (error) {
@@ -39,6 +45,7 @@ const Login = () => {
 
         <h2 className='text-2xl font-bold text-center mt-5'>Welcome to AiCruiter</h2>
         <p className='text-gray-500 text-center'>Sign In With Google Authentication</p>
+        
         <Button className='mt-7 w-full' onClick={signInWithGoogle}>
           Login with Google
         </Button>
